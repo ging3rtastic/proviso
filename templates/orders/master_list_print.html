@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Ingredients List — Proviso</title>
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, 'Times New Roman', serif; font-size: 11pt; color: #111; background: #fff; }
+    h1 { font-size: 18pt; font-weight: bold; margin-bottom: 4pt; }
+    h2 { font-size: 14pt; font-weight: bold; margin-bottom: 8pt; border-bottom: 1.5pt solid #111; padding-bottom: 4pt; }
+    h3 { font-size: 11pt; font-weight: bold; margin: 10pt 0 4pt; }
+    p { margin-bottom: 6pt; }
+
+    /* ── Page layout ── */
+    @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+    @page :first { margin-top: 20mm; }
+
+    /* ── Screen-only: print button ── */
+    .print-bar {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: #1d4ed8; color: #fff;
+      padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: system-ui, sans-serif; font-size: 13px;
+      z-index: 100;
+    }
+    .print-bar button {
+      background: #fff; color: #1d4ed8; border: none; border-radius: 4px;
+      padding: 6px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .print-bar button:hover { background: #eff6ff; }
+    body.screen-mode { padding-top: 48px; }
+    .page-wrap { max-width: 800px; margin: 20px auto; padding: 20px; }
+
+    /* ── Tables ── */
+    table { width: 100%; border-collapse: collapse; margin-bottom: 10pt; font-size: 10pt; }
+    thead tr { border-bottom: 1.5pt solid #333; }
+    th { text-align: left; padding: 4pt 6pt; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.04em; color: #444; }
+    td { padding: 4pt 6pt; vertical-align: top; border-bottom: 0.5pt solid #ddd; }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-family: 'Courier New', monospace; }
+    .unit { color: #555; font-size: 9pt; }
+    .sites-line { font-size: 8.5pt; color: #555; margin-top: 1pt; }
+    .draft-note { font-size: 8pt; color: #b45309; font-style: italic; }
+
+    /* ── Page sections ── */
+    .site-section { page-break-before: always; padding-top: 4pt; }
+    .req-block { margin-bottom: 14pt; }
+    .req-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3pt; }
+    .badge { font-size: 8pt; padding: 1pt 5pt; border-radius: 3pt; font-family: system-ui, sans-serif; }
+    .badge-draft { background: #fef3c7; color: #92400e; border: 0.5pt solid #fcd34d; }
+    .badge-submitted { background: #d1fae5; color: #065f46; border: 0.5pt solid #6ee7b7; }
+
+    /* ── Header ── */
+    .doc-header { margin-bottom: 16pt; padding-bottom: 10pt; border-bottom: 2pt solid #111; }
+    .doc-meta { font-size: 9pt; color: #555; margin-top: 4pt; font-family: system-ui, sans-serif; }
+
+    /* ── Warning ── */
+    .warning { background: #fefce8; border: 1pt solid #fcd34d; border-radius: 4pt; padding: 8pt 10pt; margin-bottom: 14pt; font-size: 9.5pt; font-family: system-ui, sans-serif; }
+    .warning strong { color: #92400e; }
+
+    /* ── Page numbers ── */
+    @page { @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #888; font-family: system-ui, sans-serif; } }
+    @page { @bottom-left { content: "Proviso — Master Ingredients List"; font-size: 8pt; color: #888; font-family: system-ui, sans-serif; } }
+
+    /* ── Print overrides ── */
+    @media print {
+      .print-bar { display: none !important; }
+      body { padding-top: 0 !important; }
+      .page-wrap { max-width: none; margin: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body class="screen-mode">
+
+  <div class="print-bar">
+    <span>Proviso — Master Ingredients List &nbsp;·&nbsp; {{ generated_at|date:"d M Y, H:i" }}</span>
+    <button onclick="window.print()">Save as PDF / Print</button>
+  </div>
+
+  <div class="page-wrap">
+
+    <!-- ══════════════════════════════════════════════
+         PAGE 1 — MASTER AGGREGATED LIST
+    ══════════════════════════════════════════════ -->
+    <div class="doc-header">
+      <h1>Master Ingredients List</h1>
+      <p class="doc-meta">Generated {{ generated_at|date:"d M Y \a\t H:i" }} &nbsp;·&nbsp; All sites combined</p>
+    </div>
+
+    {% if draft_count %}
+    <div class="warning">
+      <strong>Note:</strong> {{ draft_count }} requisition{{ draft_count|pluralize }} still in draft status — their quantities are included in this list.
+    </div>
+    {% endif %}
+
+    {% if categories %}
+    {% for category in categories %}
+    <h2>{{ category.label }}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Ingredient</th>
+          <th class="num">Total Qty</th>
+          <th>Unit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ing in category.ingredients %}
+        <tr>
+          <td>
+            {{ ing.name }}
+            <div class="sites-line">
+              ({% for site_name, qty in ing.sites.items %}{{ site_name }}: {{ qty|floatformat:"-2" }} {{ ing.unit }}{% if not forloop.last %}, {% endif %}{% endfor %})
+            </div>
+          </td>
+          <td class="num">{{ ing.total|floatformat:"-2" }}</td>
+          <td class="unit">{{ ing.unit }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+    {% else %}
+    <p>No requisition items found.</p>
+    {% endif %}
+
+
+    <!-- ══════════════════════════════════════════════
+         PAGE 2+ — PER-SITE BREAKDOWN
+    ══════════════════════════════════════════════ -->
+    {% for site in sites %}
+    <div class="site-section">
+
+      <div class="doc-header">
+        <h1>{{ site.name }}</h1>
+        <p class="doc-meta">Site breakdown &nbsp;·&nbsp; {{ site.requisitions|length }} requisition{{ site.requisitions|length|pluralize }}</p>
+      </div>
+
+      {% for req in site.requisitions %}
+      <div class="req-block">
+        <div class="req-header">
+          <h3>{{ req.label }}</h3>
+          {% if req.status == 'submitted' %}
+          <span class="badge badge-submitted">Submitted</span>
+          {% else %}
+          <span class="badge badge-draft">Draft</span>
+          {% endif %}
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Ingredient</th>
+              <th class="num">Quantity</th>
+              <th>Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in req.items %}
+            <tr>
+              <td>{{ item.name }}</td>
+              <td class="num">{{ item.quantity|floatformat:"-3" }}</td>
+              <td class="unit">{{ item.unit }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endfor %}
+
+    </div>
+    {% endfor %}
+
+  </div><!-- /page-wrap -->
+
+  <script>
+    // Remove screen-only padding when printing
+    window.addEventListener('beforeprint', () => document.body.classList.remove('screen-mode'));
+    window.addEventListener('afterprint', () => document.body.classList.add('screen-mode'));
+  </script>
+</body>
+</html>

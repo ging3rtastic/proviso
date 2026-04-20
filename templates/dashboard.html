@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — Proviso{% endblock %}
+
+{% block content %}
+<div class="flex gap-6 items-start">
+
+  {# Left column — site list #}
+  <aside class="w-56 shrink-0">
+    <div class="card bg-base-100 shadow">
+      <div class="card-body p-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-base-content/50 px-2 pb-1">Sites</h2>
+        {% if sites %}
+        <ul class="menu menu-sm p-0 gap-0.5">
+          {% for site in sites %}
+          <li>
+            <button
+              class="site-btn {% if active_site.pk == site.pk %}active{% endif %}"
+              hx-get="{% url 'dashboard-site' site.pk %}"
+              hx-target="#site-panel"
+              hx-swap="innerHTML"
+              hx-on:click="document.querySelectorAll('.site-btn').forEach(b => b.classList.remove('active')); this.classList.add('active')"
+            >
+              {{ site.name }}
+              <span class="badge badge-xs badge-ghost ml-auto">{{ site.get_site_type_display }}</span>
+            </button>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-sm text-base-content/50 px-2">No sites yet.</p>
+        {% endif %}
+        <div class="divider my-1"></div>
+        <a href="{% url 'sites:site-list' %}" class="btn btn-ghost btn-xs w-full">Manage sites</a>
+      </div>
+    </div>
+
+    {# Quick nav #}
+    <div class="card bg-base-100 shadow mt-4">
+      <div class="card-body p-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-base-content/50 px-2 pb-1">Catalogue</h2>
+        <ul class="menu menu-sm p-0 gap-0.5">
+          <li><a href="{% url 'ingredients:ingredient-list' %}">Ingredients</a></li>
+          <li><a href="{% url 'recipes:recipe-list' %}">Recipes</a></li>
+          <li><a href="{% url 'orders:order-list' %}">Orders</a></li>
+        </ul>
+        <div class="divider my-1"></div>
+        <a href="{% url 'orders:master-list' %}" class="btn btn-accent btn-sm w-full">Master List</a>
+      </div>
+    </div>
+  </aside>
+
+  {# Right panel — requisitions for selected site #}
+  <div id="site-panel" class="flex-1 min-w-0">
+    {% if active_site %}
+      {% include 'dashboard/_site_requisitions_partial.html' %}
+    {% else %}
+      <div class="text-center py-24 text-base-content/40">
+        <p class="text-lg font-medium">No sites configured yet.</p>
+        <a href="{% url 'sites:site-list' %}" class="btn btn-primary btn-sm mt-4">Add a site</a>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

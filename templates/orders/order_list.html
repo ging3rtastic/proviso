@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Orders — Proviso{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Orders</h1>
+  <a href="{% url 'orders:order-create' %}" class="btn btn-primary btn-sm">+ New Order</a>
+</div>
+
+{% if orders %}
+<div class="card bg-base-100 shadow">
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Label</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr class="hover">
+          <td><a href="{% url 'orders:order-detail' order.pk %}" class="link link-primary font-medium">{{ order.label }}</a></td>
+          <td>
+            {% if order.status == 'finalised' %}
+              <span class="badge badge-success badge-sm">Finalised</span>
+            {% elif order.status == 'pantry_check' %}
+              <span class="badge badge-info badge-sm">Pantry Check</span>
+            {% else %}
+              <span class="badge badge-warning badge-sm">Draft</span>
+            {% endif %}
+          </td>
+          <td class="text-base-content/60 text-sm">{{ order.created_at|date:"d M Y" }}</td>
+          <td class="text-right space-x-1">
+            <a href="{% url 'orders:order-detail' order.pk %}" class="btn btn-ghost btn-xs">View</a>
+            <a href="{% url 'orders:order-delete' order.pk %}" class="btn btn-ghost btn-xs text-error">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-16 text-base-content/50">
+  <p class="mb-4">No orders yet.</p>
+  <a href="{% url 'orders:order-create' %}" class="btn btn-primary btn-sm">Create the first one</a>
+</div>
+{% endif %}
+{% endblock %}

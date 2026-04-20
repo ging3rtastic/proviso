@@ -1,0 +1,25 @@
+<div data-autocomplete class="relative flex-1 min-w-48">
+  <label class="label label-text text-xs pb-0.5">Ingredient</label>
+
+  <input type="text"
+         name="q"
+         data-search
+         placeholder="Type to search…"
+         oninput="ingredientClearSelection(this)"
+         hx-get="{% url 'ingredients:search' %}"
+         hx-trigger="keyup changed delay:300ms"
+         hx-target="next [data-results]"
+         hx-swap="innerHTML"
+         class="input input-bordered input-sm w-full"
+         autocomplete="off">
+
+  <input type="hidden" name="ingredient">
+
+  <div data-results
+       class="absolute z-50 w-full mt-0.5 bg-base-100 border border-base-300 rounded-box shadow-lg max-h-52 overflow-y-auto empty:hidden">
+  </div>
+
+  <p data-unit-wrap hidden class="text-xs text-base-content/50 mt-1">
+    Unit: <span data-unit class="font-semibold"></span>
+  </p>
+</div>

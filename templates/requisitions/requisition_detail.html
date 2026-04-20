@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ object }} — Proviso{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <a href="{% url 'requisitions:requisition-list' %}" class="btn btn-ghost btn-sm">← Back</a>
+    <h1 class="text-2xl font-bold">{{ object }}</h1>
+    {% if object.status == 'submitted' %}
+      <span class="badge badge-success">Submitted</span>
+    {% else %}
+      <span class="badge badge-warning">Draft</span>
+    {% endif %}
+  </div>
+  <div class="space-x-1">
+    {% if object.status == 'draft' %}
+    <form method="post" action="{% url 'requisitions:requisition-submit' object.pk %}" class="inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success btn-sm">Submit</button>
+    </form>
+    {% endif %}
+    <a href="{% url 'requisitions:requisition-delete' object.pk %}" class="btn btn-ghost btn-sm text-error">Delete</a>
+  </div>
+</div>
+
+<p class="text-base-content/60 text-sm mb-6">Site: <strong>{{ object.site.name }}</strong></p>
+
+<div class="card bg-base-100 shadow mb-4">
+  <div class="card-body">
+    <h2 class="card-title text-lg mb-2">Items</h2>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Ingredient</th>
+            <th>Quantity</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="item-table-body">
+          {% for item in object.items.select_related %}
+          {% include 'requisitions/_item_row_partial.html' %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if object.status == 'draft' %}
+<div class="card bg-base-100 shadow">
+  <div class="card-body">
+    <h2 class="card-title text-lg mb-2">Add Item</h2>
+    <form hx-post="{% url 'requisitions:item-add' object.pk %}"
+          hx-target="#item-table-body"
+          hx-swap="beforeend"
+          hx-on:htmx:after-request="resetIngredientForm(this)">
+      {% csrf_token %}
+      <div class="flex gap-3 items-end flex-wrap">
+        {% include 'ingredients/_autocomplete.html' with component_id="detail" %}
+        <div>
+          <label class="label label-text text-sm pb-1">Quantity</label>
+          {{ item_form.quantity }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm self-end">Add</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

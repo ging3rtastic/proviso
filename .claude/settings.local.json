@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python manage.py startapp sites apps/sites)",
+      "Bash(python manage.py startapp ingredients apps/ingredients)",
+      "Bash(python manage.py startapp recipes apps/recipes)",
+      "Bash(python manage.py startapp requisitions apps/requisitions)",
+      "Bash(python manage.py startapp orders apps/orders)",
+      "Bash(python manage.py makemigrations requisitions)",
+      "Bash(python manage.py migrate)",
+      "Bash(python manage.py check)"
+    ]
+  }
+}

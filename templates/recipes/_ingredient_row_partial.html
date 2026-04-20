@@ -1,0 +1,14 @@
+<tr id="ingredient-row-{{ ri.pk }}">
+  <td>{{ ri.ingredient.name }} <span class="text-base-content/50 text-xs">({{ ri.ingredient.unit }})</span></td>
+  <td>{{ ri.quantity }}</td>
+  <td class="text-base-content/60 text-sm">{{ ri.notes|default:'—' }}</td>
+  <td class="text-right">
+    <button class="btn btn-ghost btn-xs text-error"
+            hx-post="{% url 'recipes:ingredient-delete' ri.recipe_id ri.pk %}"
+            hx-target="#ingredient-row-{{ ri.pk }}"
+            hx-swap="outerHTML"
+            hx-confirm="Remove {{ ri.ingredient.name }}?">
+      Remove
+    </button>
+  </td>
+</tr>

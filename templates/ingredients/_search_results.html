@@ -1,0 +1,13 @@
+{% for ing in ingredients %}
+<button type="button"
+        onclick="ingredientSelect(this)"
+        data-ing-id="{{ ing.id }}"
+        data-ing-name="{{ ing.name|escapejs }}"
+        data-ing-unit="{{ ing.unit }}"
+        class="w-full text-left px-3 py-2 hover:bg-base-200 flex justify-between items-center text-sm cursor-pointer">
+  <span>{{ ing.name }}</span>
+  <span class="text-xs text-base-content/40 ml-2">{{ ing.unit }}</span>
+</button>
+{% empty %}
+<p class="px-3 py-2 text-sm text-base-content/40 italic">No ingredients found.</p>
+{% endfor %}

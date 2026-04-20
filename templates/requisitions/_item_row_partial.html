@@ -1,0 +1,13 @@
+<tr id="item-row-{{ item.pk }}">
+  <td>{{ item.ingredient.name }} <span class="text-base-content/50 text-xs">({{ item.ingredient.unit }})</span></td>
+  <td>{{ item.quantity }}</td>
+  <td class="text-right">
+    <button class="btn btn-ghost btn-xs text-error"
+            hx-post="{% url 'requisitions:item-delete' item.requisition_id item.pk %}"
+            hx-target="#item-row-{{ item.pk }}"
+            hx-swap="outerHTML"
+            hx-confirm="Remove {{ item.ingredient.name }}?">
+      Remove
+    </button>
+  </td>
+</tr>

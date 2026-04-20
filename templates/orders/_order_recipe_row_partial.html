@@ -1,0 +1,13 @@
+<tr id="order-recipe-row-{{ or_.pk }}">
+  <td>{{ or_.recipe.name }}</td>
+  <td>{{ or_.site.name }}</td>
+  <td class="text-right">
+    <button class="btn btn-ghost btn-xs text-error"
+            hx-post="{% url 'orders:recipe-delete' or_.order_id or_.pk %}"
+            hx-target="#order-recipe-row-{{ or_.pk }}"
+            hx-swap="outerHTML"
+            hx-confirm="Remove {{ or_.recipe.name }} from this order?">
+      Remove
+    </button>
+  </td>
+</tr>

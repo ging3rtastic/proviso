@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Requisitions — Proviso{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Requisitions</h1>
+  <a href="{% url 'requisitions:requisition-create' %}" class="btn btn-primary btn-sm">+ New Requisition</a>
+</div>
+
+{% if requisitions %}
+<div class="card bg-base-100 shadow">
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Label</th>
+          <th>Site</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requisitions %}
+        <tr class="hover">
+          <td><a href="{% url 'requisitions:requisition-detail' req.pk %}" class="link link-primary font-medium">{{ req }}</a></td>
+          <td>{{ req.site.name }}</td>
+          <td>
+            {% if req.status == 'submitted' %}
+              <span class="badge badge-success badge-sm">Submitted</span>
+            {% else %}
+              <span class="badge badge-warning badge-sm">Draft</span>
+            {% endif %}
+          </td>
+          <td class="text-base-content/60 text-sm">{{ req.created_at|date:"d M Y" }}</td>
+          <td class="text-right space-x-1">
+            <a href="{% url 'requisitions:requisition-detail' req.pk %}" class="btn btn-ghost btn-xs">View</a>
+            <a href="{% url 'requisitions:requisition-delete' req.pk %}" class="btn btn-ghost btn-xs text-error">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-16 text-base-content/50">
+  <p class="mb-4">No requisitions yet.</p>
+  <a href="{% url 'requisitions:requisition-create' %}" class="btn btn-primary btn-sm">Create the first one</a>
+</div>
+{% endif %}
+{% endblock %}

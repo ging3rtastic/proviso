@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Ingredients — Proviso{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Ingredients</h1>
+  <a href="{% url 'ingredients:ingredient-create' %}" class="btn btn-primary btn-sm">+ Add Ingredient</a>
+</div>
+
+{% if ingredients %}
+<div class="card bg-base-100 shadow">
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Unit</th>
+          <th>Category</th>
+          <th>Notes</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ingredient in ingredients %}
+        <tr class="hover">
+          <td class="font-medium">{{ ingredient.name }}</td>
+          <td><span class="badge badge-ghost">{{ ingredient.unit }}</span></td>
+          <td class="text-base-content/60 text-sm">{{ ingredient.get_category_display }}</td>
+          <td class="text-base-content/60 text-sm">{{ ingredient.notes|default:'—' }}</td>
+          <td class="text-right space-x-1">
+            <a href="{% url 'ingredients:ingredient-update' ingredient.pk %}" class="btn btn-ghost btn-xs">Edit</a>
+            <a href="{% url 'ingredients:ingredient-delete' ingredient.pk %}" class="btn btn-ghost btn-xs text-error">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-16 text-base-content/50">
+  <p class="mb-4">No ingredients yet.</p>
+  <a href="{% url 'ingredients:ingredient-create' %}" class="btn btn-primary btn-sm">Add the first one</a>
+</div>
+{% endif %}
+{% endblock %}

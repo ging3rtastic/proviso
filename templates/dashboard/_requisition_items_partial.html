@@ -1,0 +1,53 @@
+{% load crispy_forms_tags %}
+<div class="p-4 pl-8">
+
+  {% if requisition.source_recipe %}
+  <p class="text-xs text-base-content/50 mb-3">
+    Source recipe: <span class="font-medium">{{ requisition.source_recipe.name }}</span>
+  </p>
+  {% endif %}
+
+  <table class="table table-xs mb-3">
+    <thead>
+      <tr>
+        <th>Ingredient</th>
+        <th>Qty</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="item-table-body-{{ requisition.pk }}">
+      {% for item in items %}
+        {% include 'requisitions/_item_row_partial.html' %}
+      {% empty %}
+        <tr><td colspan="3" class="text-base-content/40 italic text-xs">No items yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if requisition.status == 'draft' %}
+  <form hx-post="{% url 'requisitions:item-add' requisition.pk %}"
+        hx-target="#expand-items-{{ requisition.pk }}"
+        hx-swap="innerHTML">
+    {% csrf_token %}
+    <div class="flex gap-2 items-end flex-wrap">
+      {% include 'ingredients/_autocomplete.html' %}
+      <div>
+        <label class="label label-text text-xs pb-0.5">Quantity</label>
+        {{ item_form.quantity }}
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm self-end">Add</button>
+    </div>
+  </form>
+  {% endif %}
+
+  <div class="flex gap-2 mt-4 pt-3 border-t border-base-300">
+    {% if requisition.status == 'draft' %}
+    <form method="post" action="{% url 'requisitions:requisition-submit' requisition.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success btn-xs">Submit</button>
+    </form>
+    {% endif %}
+    <a href="{% url 'requisitions:requisition-detail' requisition.pk %}" class="btn btn-ghost btn-xs">Full view</a>
+  </div>
+
+</div>

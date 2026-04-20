@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Master List — Proviso{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Master Ingredients List</h1>
+  <div class="flex gap-2">
+    <a href="{% url 'orders:master-list-print' %}" target="_blank" class="btn btn-primary btn-sm">Download / Print PDF</a>
+    <a href="/" class="btn btn-ghost btn-sm">← Dashboard</a>
+  </div>
+</div>
+
+{% if draft_requisitions %}
+<div role="alert" class="alert alert-warning mb-6">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+  </svg>
+  <div>
+    <p class="font-semibold">{{ draft_requisitions|length }} requisition{{ draft_requisitions|length|pluralize }} still in draft — their quantities are included below.</p>
+    <ul class="mt-1 text-sm list-disc list-inside">
+      {% for req in draft_requisitions %}
+      <li>
+        <a href="{% url 'requisitions:requisition-detail' req.pk %}" class="link">{{ req }}</a>
+        — {{ req.site.name }}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+
+{% if categories %}
+
+{% for category in categories %}
+<div class="mb-8">
+  <h2 class="text-xs font-bold uppercase tracking-widest text-base-content/50 border-b border-base-300 pb-1.5 mb-0">
+    {{ category.label }}
+  </h2>
+  <div class="card bg-base-100 shadow-sm">
+    <table class="table table-sm">
+      <tbody>
+        {% for ing in category.ingredients %}
+        <tr x-data="{open: false}" class="hover cursor-pointer border-b border-base-200 last:border-0" @click="open = !open">
+          <td class="w-8 text-base-content/30 text-xs" x-text="open ? '▼' : '▶'"></td>
+          <td class="font-medium">{{ ing.name }}</td>
+          <td class="font-mono text-right whitespace-nowrap">
+            {{ ing.total|floatformat:"-2" }} <span class="text-base-content/50 text-xs">{{ ing.unit }}</span>
+          </td>
+          <td class="text-sm text-base-content/50">
+            ({% for s in ing.sites_list %}{{ s.name }}: {{ s.qty|floatformat:"-2" }} {{ s.unit }}{% if not forloop.last %}, {% endif %}{% endfor %})
+          </td>
+        </tr>
+        <tr x-show="open" x-cloak>
+          <td colspan="4" class="p-0 bg-base-200/40">
+            <table class="table table-xs">
+              <thead>
+                <tr class="text-base-content/40">
+                  <th class="pl-10">Site</th>
+                  <th>Requisition</th>
+                  <th class="text-right">Qty</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for src in ing.sources %}
+                <tr>
+                  <td class="pl-10 font-medium">{{ src.site }}</td>
+                  <td>
+                    <a href="{% url 'requisitions:requisition-detail' src.pk %}" class="link link-hover">{{ src.label }}</a>
+                    {% if src.is_draft %}<span class="badge badge-warning badge-xs ml-1">draft</span>{% endif %}
+                  </td>
+                  <td class="text-right font-mono">{{ src.subtotal|floatformat:"-2" }} {{ ing.unit }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="text-center py-24 text-base-content/40">
+  <p class="text-lg font-medium">No requisition items yet.</p>
+  <p class="text-sm mt-1">Add items to requisitions from the dashboard.</p>
+  <a href="/" class="btn btn-primary btn-sm mt-4">Go to Dashboard</a>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ object.label }} — Proviso{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <a href="{% url 'orders:order-list' %}" class="btn btn-ghost btn-sm">← Back</a>
+    <h1 class="text-2xl font-bold">{{ object.label }}</h1>
+    {% if object.status == 'finalised' %}
+      <span class="badge badge-success">Finalised</span>
+    {% elif object.status == 'pantry_check' %}
+      <span class="badge badge-info">Pantry Check</span>
+    {% else %}
+      <span class="badge badge-warning">Draft</span>
+    {% endif %}
+  </div>
+  <a href="{% url 'orders:order-delete' object.pk %}" class="btn btn-ghost btn-sm text-error">Delete</a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+
+  <!-- Requisitions -->
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title text-lg">Requisitions</h2>
+      {% if object.requisitions.exists %}
+      <ul class="space-y-1 mt-2">
+        {% for req in object.requisitions.all %}
+        <li class="flex items-center justify-between text-sm">
+          <a href="{% url 'requisitions:requisition-detail' req.pk %}" class="link link-primary">{{ req }}</a>
+          <span class="text-base-content/50">{{ req.site.name }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-base-content/50 text-sm mt-2">No requisitions included.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Recipes -->
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title text-lg">Recipes</h2>
+      <table class="table table-xs mt-2">
+        <thead>
+          <tr><th>Recipe</th><th>Site</th><th></th></tr>
+        </thead>
+        <tbody id="order-recipe-table-body">
+          {% for or_ in object.order_recipes.select_related %}
+          {% include 'orders/_order_recipe_row_partial.html' %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add Recipe to Order -->
+{% if object.status == 'draft' %}
+<div class="card bg-base-100 shadow">
+  <div class="card-body">
+    <h2 class="card-title text-lg mb-2">Add Recipe</h2>
+    <form hx-post="{% url 'orders:recipe-add' object.pk %}"
+          hx-target="#order-recipe-table-body"
+          hx-swap="beforeend"
+          hx-on::after-request="this.reset()">
+      {% csrf_token %}
+      {% crispy recipe_form %}
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

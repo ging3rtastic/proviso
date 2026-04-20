@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ page_title }} — Proviso{% endblock %}
+
+{% block content %}
+<div class="max-w-lg">
+  <div class="mb-6 flex items-center gap-3">
+    <a href="{{ back_url|default:'/' }}" class="btn btn-ghost btn-sm">← Back</a>
+    <h1 class="text-2xl font-bold">{{ page_title }}</h1>
+  </div>
+
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <p class="text-base-content/60 text-sm mb-4">
+        All ingredients from the selected recipe will be added as requisition items automatically.
+      </p>
+      {% crispy form %}
+    </div>
+  </div>
+</div>
+{% endblock %}

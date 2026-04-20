@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ object.name }} — Proviso{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <a href="{% url 'recipes:recipe-list' %}" class="btn btn-ghost btn-sm">← Back</a>
+    <h1 class="text-2xl font-bold">{{ object.name }}</h1>
+  </div>
+  <div class="space-x-1">
+    <a href="{% url 'recipes:recipe-update' object.pk %}" class="btn btn-ghost btn-sm">Edit</a>
+    <a href="{% url 'recipes:recipe-delete' object.pk %}" class="btn btn-ghost btn-sm text-error">Delete</a>
+  </div>
+</div>
+
+{% if object.description %}
+<p class="text-base-content/70 mb-6">{{ object.description }}</p>
+{% endif %}
+
+<div class="card bg-base-100 shadow mb-4">
+  <div class="card-body">
+    <h2 class="card-title text-lg mb-2">Ingredients</h2>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Ingredient</th>
+            <th>Quantity</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="ingredient-table-body">
+          {% for ri in object.recipe_ingredients.select_related %}
+          {% include 'recipes/_ingredient_row_partial.html' %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card bg-base-100 shadow">
+  <div class="card-body">
+    <h2 class="card-title text-lg mb-2">Add Ingredient</h2>
+    <form hx-post="{% url 'recipes:ingredient-add' object.pk %}"
+          hx-target="#ingredient-table-body"
+          hx-swap="beforeend"
+          hx-on::after-request="this.reset()">
+      {% csrf_token %}
+      <div class="flex gap-2 items-end flex-wrap">
+        {% crispy ingredient_form %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
